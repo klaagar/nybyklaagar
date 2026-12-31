@@ -193,7 +193,7 @@ let SONG='song.mp3'; // ใส่เพลงเอง: 'song.mp3' หรือ 
 const THANKS='ขอบคุณค้าบสำหรับปี 2026 ทั้งวันที่หัวเราะเฮฮงเฮฮาเรยย และวันที่เหนื่อยย แร้วก้อวันที่ตีกานบ้างง ';
 const LIKES=['ช่วงแรกขี้เขินมากอัยอ้วน เจอนี้ม่ายมีทักอะะ','ยกหั้ยเป็นคนที่จำเก่งที่สู้ดดด จำแม่นกว่าเราอีก','แต่สุดท้ายก้อกลายเป็นหมูปีศาจปายแระ'];
 const WISH='ก้อขอให้สุขภาพดีนะค้าบ ใจเบา แฮปปี้ๆ เจอแต่เรื่องน่ารัก ๆ สอบด้ายที่ๆอยากเข้านะะ หั้ยหน้าหายบูดด้วยยย';
-const BACKS=['ถ่ายครั้งแรกมานก้อจาเป็นแบบนี้แระเนอะะ','อัยอ้วนอัยคนที่ทำให้กำไรเรากุ้กไก่ไปเรยย','อานนี้ม่ายมีรัยมากคับ เขินคับ']; // ข้อความหลังรูป
+const BACKS=['ถึงจะเถียงกัน ก็ยังอยากอยู่ข้างเธอ','ปีหน้ามาแปะมือสู้ด้วยกันอีกนะ','ปีหน้าก็ยังอยากเป็นเรานะ ♥']; // ข้อความหลังรูป
 /* ===================== */
 const $=s=>document.querySelector(s), letter=$('#letter'), mute=$('#mute');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -260,7 +260,8 @@ function tick(){
 }
 
 /* music: ไฟล์ของตัวเอง หรือกล่องดนตรี Auld Lang Syne */
-let ac,master,audio,timer,on=false;
+let ac,master,audio,timer,on=false,spare;
+const AC=window.AudioContext||window.webkitAudioContext;
 const N=[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,4]];
 function box(){
   let t=ac.currentTime+.1;
@@ -276,7 +277,7 @@ function music(play){
   on=play;document.body.classList.toggle('playing',play);mute.textContent=play?'ปิดเพลง':'เปิดเพลง';
   if(SONG){audio=audio||Object.assign(new Audio(SONG),{loop:true,volume:.5});play?audio.play().catch(e=>{if(e.name==='NotSupportedError'){SONG='';music(on)}else if(e.name==='NotAllowedError')music(false)}):audio.pause();return}
   clearTimeout(timer);if(ac){ac.close();ac=null}
-  if(play){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);box()}
+  if(play){ac=spare||new AC();spare=null;ac.resume();master=ac.createGain();master.connect(ac.destination);box()}
 }
 mute.onclick=()=>music(!on);
 
@@ -288,7 +289,7 @@ function reveal(){
   const io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{wait(500+i*600,()=>e.target.classList.add('in'));io.unobserve(e.target)}));
   letter.querySelectorAll('.r').forEach(el=>io.observe(el));
 }
-function finish(){if(done)return;done=true;goal=1;music(true);mute.style.display='block';$('.tip').style.opacity=$('.go').style.opacity=0;if(!window.THREE||!R||calm)reveal()}
+function finish(){if(done)return;done=true;goal=1;if(AC){spare=new AC();spare.resume()}music(true);mute.style.display='block';$('.tip').style.opacity=$('.go').style.opacity=0;if(!window.THREE||!R||calm)reveal()}
 $('.go').onclick=finish;
 let R=null;
 try{R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true})}catch(e){}
